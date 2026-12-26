@@ -206,38 +206,38 @@ local function startBorderAnimation(window)
     return borderAnimation
 end
 
-pcall(function()
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/lolssqa/obfuscation/refs/heads/main/you%20loadstring"))()
-end)
 if not Drawing then
     Drawing={new=function()
         return {Remove=function() end,Visible=false,Color=Color3.new(1,1,1),Size=16,Thickness=2,Filled=false,Center=true,Outline=true,Font=2,Position=Vector2.new(0,0),Text="",From=Vector2.new(0,0),To=Vector2.new(0,0),Radius=100}
     end}
 end
-local WindUI
-pcall(function()
-    WindUI=loadstring(game:HttpGet("https://github.com/lolssqa/rspy-but-back/releases/download/now/main.lua",true))()
-end)
-if not WindUI then
-    WindUI=loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/download/1.6.66/main.lua",true))()
-end
+local WindUI=loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/download/1.6.66/main.lua",true))()
 if updateStartupProgress then updateStartupProgress(65) end
-
+pcall(function()
+    WindUI:AddTheme({
+        Name="PinkWhite",
+        Accent=Color3.fromRGB(255,133,192),
+        Dialog=Color3.fromRGB(36,28,34),
+        Outline=Color3.fromRGB(255,184,220),
+        Text=Color3.fromRGB(255,245,250),
+        Placeholder=Color3.fromRGB(255,200,225),
+        Background=Color3.fromRGB(24,20,24),
+        Button=Color3.fromRGB(72,48,62),
+        Icon=Color3.fromRGB(255,210,232),
+        Title=Color3.fromRGB(255,180,215),
+        Author=Color3.fromRGB(255,170,210),
+    })
+end)
 Window=WindUI:CreateWindow({
     Title=gradient("なちょねこ",Color3.fromHex("#FF85C0"),Color3.fromHex("#FFFFFF")),
     Author=gradient("なちょねこ",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
-    IconThemed=true,
+    Icon="cat",
     Folder="Nachoneko",
-    Transparent=true,
-    Theme="Dark",
-    SideBarWidth=130,
+    NewElements=true,
     HideSearchBar=false,
-    ScrollBarEnabled=true,
-    Background="rbxassetid://86663541974923",
-    BackgroundImageTransparency=.2,
-    User={Enabled=true,Anonymous=false,Callback=function() end},
+    Theme="PinkWhite",
 })
-
+pcall(function() Window:Tag({Title="なちょねこ",Radius=20,Color=Color3.fromRGB(255,150,200)}) end)
 task.spawn(function()
     local offset=0
     while task.wait(.05) do
@@ -255,44 +255,47 @@ task.spawn(function()
         end)
     end
 end)
-
-local timeTag=Window:Tag({Title="なちょねこ",Icon="heart",Radius=20,Color=Color3.fromRGB(255,150,200),TextColor=Color3.new(1,1,1)})
-local FPSTag=Window:Tag({Title="FPS: 0",Color=Color3.fromRGB(255,170,210)})
-local lastUpdate,frameCount=tick(),0
-RunService.RenderStepped:Connect(function()
-    frameCount+=1
-    local now=tick()
-    if now-lastUpdate>=1 then
-        local fps=math.floor(frameCount/(now-lastUpdate))
-        FPSTag:SetTitle("FPS: "..fps)
-        FPSTag:SetColor(fps>=50 and Color3.fromRGB(0,255,0) or fps>=30 and Color3.fromRGB(255,200,0) or Color3.fromRGB(255,0,0))
-        frameCount,lastUpdate=0,now
-    end
-end)
-local PingTag=Window:Tag({Title="Ping: 0ms",Color=Color3.fromRGB(255,190,225)})
-task.spawn(function()
-    while true do
-        local s,ping=pcall(function() return math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()) end)
-        if s and ping then
-            PingTag:SetTitle("Ping: "..ping.."ms")
-            PingTag:SetColor(ping<=50 and Color3.fromRGB(0,255,0) or ping<=100 and Color3.fromRGB(255,200,0) or ping<=200 and Color3.fromRGB(255,150,0) or Color3.fromRGB(255,0,0))
-        end
-        task.wait(2)
-    end
-end)
 Window:SetToggleKey(Enum.KeyCode.F,true)
 task.spawn(function()
-    task.wait(.5)
-    if createBorder(Window) then startBorderAnimation(Window) borderInitialized=true end
-    StartFontEnforcer()
+    task.wait(.4)
+    local mf=Window.UIElements and Window.UIElements.Main
+    if not mf then return end
+    pcall(function()
+        mf.ClipsDescendants=true
+        if not mf:FindFirstChild("Cover") then
+            local bg=Instance.new("ImageLabel")
+            bg.Name="Cover"
+            bg.Size=UDim2.fromScale(1,1)
+            bg.BackgroundTransparency=1
+            bg.Image="rbxassetid://86663541974923"
+            bg.ScaleType=Enum.ScaleType.Crop
+            bg.ImageTransparency=.25
+            bg.ZIndex=0
+            bg.Parent=mf
+        end
+        if not mf:FindFirstChildOfClass("UICorner") then
+            local c=Instance.new("UICorner")
+            c.CornerRadius=UDim.new(0,16)
+            c.Parent=mf
+        end
+        local s=Instance.new("UIStroke")
+        s.Name="FlowBorder"
+        s.Thickness=BORDER_THICKNESS
+        s.Color=Color3.new(1,1,1)
+        s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+        s.Parent=mf
+        local g=Instance.new("UIGradient")
+        g.Name="StreamEffect"
+        g.Color=PinkWhiteFlow
+        g.Parent=s
+        if borderAnimation then borderAnimation:Disconnect() end
+        borderAnimation=RunService.Heartbeat:Connect(function()
+            if not s.Parent then borderAnimation:Disconnect() return end
+            g.Rotation=(tick()*FLOW_SPEED*20)%360
+        end)
+    end)
+    pcall(StartFontEnforcer)
 end)
-local origOpen=Window.Open
-Window.Open=function(...)
-    local r=origOpen(...)
-    if borderInitialized and not borderAnimation then task.wait(.1) startBorderAnimation(Window) end
-    return r
-end
-Window:OnClose(function() if borderAnimation then borderAnimation:Disconnect() borderAnimation=nil end end)
 
 if updateStartupProgress then updateStartupProgress(82) end
 local C=Window
@@ -356,7 +359,7 @@ E:Toggle({Title="X光",Value=false,Callback=function(v)
     xrayenabled=v
     if v then
         for _,obj in pairs(workspace:GetDescendants()) do
-            if obj:IsA("BasePart") and not obj:IsDescendantOf(LocalPlayer.Character or workspace) then
+            if obj:IsA("BasePart") and (not LocalPlayer.Character or not obj:IsDescendantOf(LocalPlayer.Character)) then
                 originaltransparencies[obj]=obj.Transparency
                 obj.Transparency=xraytransparency
             end
